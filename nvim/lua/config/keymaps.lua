@@ -84,6 +84,13 @@ vim.keymap.set("v", "<leader>lx", ":lua<cr>")
 
 vim.keymap.set("n", "<leader><leader>jx", "<cmd>!bun %<cr>")
 
+-- java
+vim.keymap.set("n", "<leader><leader>jr", "<cmd>!java %<cr>")
+
+-- vitest 
+vim.keymap.set("n", "<leader><leader>ta", "<cmd>!npx vitest<cr>")
+vim.keymap.set("n", "<leader><leader>to", "<cmd>!npx vitest %<cr>")
+
 -- go
 vim.keymap.set("n", "<leader><leader>gx", "<cmd>!go run .<cr>")
 vim.keymap.set("n", "<leader><leader>gox", "<cmd>!go run %<cr>")
@@ -91,3 +98,32 @@ vim.keymap.set("n", "<leader><leader>gox", "<cmd>!go run %<cr>")
 -- py
 
 vim.keymap.set("n", "<leader><leader>px", "<cmd>!python3 %<cr>")
+
+
+local function toggle_zoom()
+  if vim.t.zoomed then          -- are we currently in a zoom tab?
+    vim.cmd('tabclose')         -- yes → close this tab, go back to original layout
+    vim.t.zoomed = false        -- clear the flag
+  else
+    vim.cmd('tab split')        -- no → open current buffer in a NEW full-screen tab
+    vim.t.zoomed = true         -- mark this tab as a zoom tab
+  end
+end
+
+vim.keymap.set('n', '<leader>m', toggle_zoom, { desc = 'Toggle zoom split' })
+
+
+-- -- Track maximize state per-tab so it toggles correctly
+-- local function toggle_maximize()
+--   -- If we already maximized (flag set on this tabpage), restore
+--   if vim.t.is_maximized then
+--     vim.cmd('wincmd =')        -- equalize all splits (<C-w>=)
+--     vim.t.is_maximized = false
+--   else
+--     vim.cmd('wincmd _')        -- max height (<C-w>_)
+--     vim.cmd('wincmd |')        -- max width  (<C-w>|)
+--     vim.t.is_maximized = true
+--   end
+-- end
+--
+-- vim.keymap.set('n', '<leader>m', toggle_maximize, { desc = 'Toggle maximize split' })

@@ -28,7 +28,8 @@ return {
         "gopls",
         "harper_ls",
         "terraformls",
-        "jsonls"
+        "jsonls",
+        "oxlint"
       },
     },
     dependencies = {

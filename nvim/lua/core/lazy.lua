@@ -18,8 +18,8 @@ require("lazy").setup {
 
     -- theme
     -- { import = "plugins.theme.github" },
-    { import = "plugins.theme.kanagawa" },
-    -- { import = "plugins.theme.kanagawa-transparent" },
+    -- { import = "plugins.theme.kanagawa" },
+    { import = "plugins.theme.kanagawa-transparent" },
 
     -- note
     -- { import = "plugins.note" },

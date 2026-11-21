@@ -7,15 +7,29 @@ return {
 
     lint.linters_by_ft = {
       python = { "ruff" },
-      javascript = { "biome" },
-      typescript = { "biome" },
-      javascriptreact = { "biome" },
-      typescriptreact = { "biome" },
+      javascript = {"oxlint", "biome" },
+      typescript = {"oxlint", "biome" },
+      javascriptreact = {"oxlint", "biome" },
+      typescriptreact = {"oxlint", "biome" },
       go = { "golangci-lint" },
       Dockerfile = { "hadolint" },
     }
 
     lint.linters = {
+      ---@diagnostic disable-next-line: missing-fields
+      oxlint = {
+        cmd = vim.fn.stdpath "data" .. "/mason/bin/oxlint",
+        stdin = false, -- Disable stdin if oxlint reads files directly
+        args = {
+          "--no-warn-ignored",
+          "--format",
+          "json",
+          vim.api.nvim_buf_get_name(0), -- Current file path
+        },
+        stream = "stdout", -- Use stdout only since oxlint doesn't report on stderr
+        ignore_exitcode = true, -- Ignore non-zero exit codes
+      },
+
       ---@diagnostic disable-next-line: missing-fields
       biome = {
         cmd = vim.fn.stdpath "data" .. "/mason/bin/biome",

@@ -61,7 +61,7 @@ return {
       preset = "default",
 
       -- control whether the next command will be run when using a function
-      ["<C-space>"] = { "show", "show_documentation", "hide_documentation" },
+      ["<C-s"] = { "show", "show_documentation", "hide_documentation" },
       ["<C-e>"] = { "hide", "fallback" },
       ["<C-y>"] = { "select_and_accept", "fallback" },
       -- ["<CR>"] = { "accept", "fallback" },
@@ -89,7 +89,7 @@ return {
       keyword = { range = "prefix" },
       documentation = { auto_show = true, auto_show_delay_ms = 500 },
       accept = { auto_brackets = { enabled = true } },
-      ghost_text = { enabled = true },
+      ghost_text = { enabled = true, show_with_menu = false },
       list = { selection = { preselect = false, auto_insert = false } },
 
       menu = {

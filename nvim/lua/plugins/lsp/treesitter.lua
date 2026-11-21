@@ -110,6 +110,12 @@ return {
       "snacks_dashboard",
       "snacks_notif",
       "snacks_win",
+      "grapple",
+      "oil",
+      "oil_preview",
+      "snacks_picker_input",
+      "snacks_picker_list",
+      "env"
     }
 
     -- Auto-install parsers and enable highlighting on FileType
