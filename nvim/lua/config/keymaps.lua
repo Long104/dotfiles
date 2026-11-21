@@ -25,7 +25,7 @@ vim.api.nvim_set_keymap("x", "<leader>cr", 'c{/*<C-r>"*/}<Esc>', { noremap = tru
 vim.api.nvim_set_keymap("n", "<leader>cr", "I{/* <Esc>A */}<Esc>", { noremap = true, silent = true })
 
 -- diagostic
-keymap("n", "Q", vim.diagnostic.setloclist, opts "Open diagnostic [Q]uickfix list")
+keymap("n", "Q", function() vim.diagnostic.setloclist() end, opts "Open diagnostic [Q]uickfix list")
 -- git
 
 --resize

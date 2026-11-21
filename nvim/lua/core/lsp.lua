@@ -73,21 +73,27 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 -- vim.lsp.inlay_hint.enable(true)
 
-local severity = vim.diagnostic.severity
+-- deferred to the first real file so startup doesn't load vim.diagnostic
+vim.api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
+  once = true,
+  callback = function()
+    local severity = vim.diagnostic.severity
 
-vim.diagnostic.config {
-  signs = {
-    text = {
-      [severity.ERROR] = " ",
-      [severity.WARN] = " ",
-      [severity.HINT] = "󰠠 ",
-      [severity.INFO] = " ",
-    },
-  },
+    vim.diagnostic.config {
+      signs = {
+        text = {
+          [severity.ERROR] = " ",
+          [severity.WARN] = " ",
+          [severity.HINT] = "󰠠 ",
+          [severity.INFO] = " ",
+        },
+      },
 
-  -- virtual_text = { prefix = "●" },
-  -- virtual_lines = { current_line = true, prefix = '●' },
-  -- underline = true,
-  -- update_in_insert = false,
-  -- update_in_insert = true,
-}
+      -- virtual_text = { prefix = "●" },
+      -- virtual_lines = { current_line = true, prefix = '●' },
+      -- underline = true,
+      -- update_in_insert = false,
+      -- update_in_insert = true,
+    }
+  end,
+})

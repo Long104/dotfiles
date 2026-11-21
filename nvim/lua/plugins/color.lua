@@ -1,7 +1,8 @@
 return {
   'brenoprata10/nvim-highlight-colors',
-    -- event = { 'BufReadPost', 'BufWritePost', 'BufNewFile'},
-    event = { 'VeryLazy'},
+    -- not VeryLazy: its setup calls vim.lsp.get_clients(), which would load
+    -- vim.lsp right after the dashboard
+    event = { 'BufReadPost', 'BufNewFile' },
   config = function()
     require('nvim-highlight-colors').setup {
 

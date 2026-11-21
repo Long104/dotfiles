@@ -1,6 +1,8 @@
 return {
   "saghen/blink.cmp",
-  event = "VeryLazy",
+  -- BufReadPre/BufNewFile: blink must load before LSP servers start so they
+  -- get its completion capabilities (blink's plugin/ file sets them)
+  event = { "BufReadPre", "BufNewFile", "InsertEnter", "CmdlineEnter" },
   -- event = {"BufReadPost", "BufWritePost", "BufNewFile"},
   dependencies = {
     "rafamadriz/friendly-snippets",

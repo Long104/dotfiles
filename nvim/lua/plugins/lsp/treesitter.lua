@@ -115,7 +115,8 @@ return {
       "oil_preview",
       "snacks_picker_input",
       "snacks_picker_list",
-      "env"
+      "env",
+      "noice", -- no parser exists; avoids "skipping unsupported language: noice"
     }
 
     -- Auto-install parsers and enable highlighting on FileType

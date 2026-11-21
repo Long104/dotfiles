@@ -3,8 +3,31 @@ return {
   ---@module 'oil'
   ---@type oil.SetupOpts
   dependencies = { { "nvim-mini/mini.icons", opts = {} } },
-  -- Lazy loading is not recommended because it is very tricky to make it work correctly in all situations.
-  lazy = false,
+  -- Lazy-loaded on the keys below, or when a directory buffer is opened
+  -- (`nvim .`, `:e src/`) via the autocmd in init.
+  init = function()
+    -- keep netrw from claiming directory buffers before oil loads
+    vim.g.loaded_netrw = 1
+    vim.g.loaded_netrwPlugin = 1
+    local group = vim.api.nvim_create_augroup("oil_lazy_dir", { clear = true })
+    vim.api.nvim_create_autocmd("BufEnter", {
+      group = group,
+      callback = function(ev)
+        local name = vim.api.nvim_buf_get_name(ev.buf)
+        if name ~= "" and vim.fn.isdirectory(name) == 1 then
+          vim.api.nvim_del_augroup_by_id(group)
+          require("lazy").load { plugins = { "oil.nvim" } }
+          -- at startup (`nvim .`) oil renames the buffer to oil:// but the
+          -- read already happened, so re-read it to let oil render it
+          vim.schedule(function()
+            if vim.api.nvim_buf_is_valid(ev.buf) and vim.bo[ev.buf].filetype ~= "oil" then
+              vim.api.nvim_buf_call(ev.buf, function() vim.cmd.edit() end)
+            end
+          end)
+        end
+      end,
+    })
+  end,
   keys = {
     {
       "<leader>o",

@@ -453,7 +453,9 @@ return {
   },
   opts = {
     explorer = {
-      replace_netrw = true, -- Replace netrw with the snacks explorer
+      -- false: oil owns directory buffers (oil is lazy now, so the snacks
+      -- hijack would otherwise win the race for `nvim .` / `:e dir/`)
+      replace_netrw = false,
       trash = true, -- Use the system trash when deleting files
     },
     gh = {},

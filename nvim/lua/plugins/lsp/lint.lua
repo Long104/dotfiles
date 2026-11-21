@@ -1,87 +1,28 @@
 return {
   "mfussenegger/nvim-lint",
-  -- event = { "BufReadPost", "BufWritePost", "BufNewFile" },
-  event = "VeryLazy",
+  event = { "BufReadPost", "BufWritePost", "BufNewFile" },
   config = function()
     local lint = require "lint"
 
+    -- Uses nvim-lint's built-in linter definitions (cmd/args/parser).
+    -- Don't assign `lint.linters = {...}`: that wipes every built-in.
+    -- JS/TS (oxlint, biome) and Python (ruff) already run as LSP servers
+    -- (mason-lspconfig auto-enables them), so they aren't listed here.
     lint.linters_by_ft = {
-      python = { "ruff" },
-      javascript = {"oxlint", "biome" },
-      typescript = {"oxlint", "biome" },
-      javascriptreact = {"oxlint", "biome" },
-      typescriptreact = {"oxlint", "biome" },
-      go = { "golangci-lint" },
-      Dockerfile = { "hadolint" },
+      go = { "golangcilint" },
+      dockerfile = { "hadolint" },
     }
-
-    lint.linters = {
-      ---@diagnostic disable-next-line: missing-fields
-      oxlint = {
-        cmd = vim.fn.stdpath "data" .. "/mason/bin/oxlint",
-        stdin = false, -- Disable stdin if oxlint reads files directly
-        args = {
-          "--no-warn-ignored",
-          "--format",
-          "json",
-          vim.api.nvim_buf_get_name(0), -- Current file path
-        },
-        stream = "stdout", -- Use stdout only since oxlint doesn't report on stderr
-        ignore_exitcode = true, -- Ignore non-zero exit codes
-      },
-
-      ---@diagnostic disable-next-line: missing-fields
-      biome = {
-        cmd = vim.fn.stdpath "data" .. "/mason/bin/biome",
-        stdin = false, -- Disable stdin if oxlint reads files directly
-        args = {
-          "--no-warn-ignored",
-          "--format",
-          "json",
-          vim.api.nvim_buf_get_name(0), -- Current file path
-        },
-        stream = "stdout", -- Use stdout only since oxlint doesn't report on stderr
-        ignore_exitcode = true, -- Ignore non-zero exit codes
-      },
-
-      ---@diagnostic disable-next-line: missing-fields
-      ruff = {
-        stdin = false,
-        cmd = vim.fn.stdpath "data" .. "/mason/bin/ruff",
-        args = { "check" },
-        stream = "stdout",
-        ignore_exitcode = true,
-      },
-
-      ---@diagnostic disable-next-line: missing-fields
-      ["golangci-lint"] = {
-        cmd = vim.fn.stdpath "data" .. "/mason/bin/golangci-lint",
-        stdin = false,
-        args = {
-          "run",
-        },
-        stream = "stdout",
-        ignore_exitcode = true,
-      },
-    }
-
-    local lint_augroup = vim.api.nvim_create_augroup("lint", { clear = true })
 
     local function try_linting()
-      local linters = lint.linters_by_ft[vim.bo.filetype]
-
-      lint.try_lint(linters)
+      -- ignore_errors: stay quiet when a linter isn't installed (e.g. hadolint)
+      lint.try_lint(nil, { ignore_errors = true })
     end
 
-    vim.api.nvim_create_autocmd({ "BufEnter", "BufWritePost", "InsertLeave" }, {
-      group = lint_augroup,
-      callback = function()
-        try_linting()
-      end,
+    vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "InsertLeave" }, {
+      group = vim.api.nvim_create_augroup("lint", { clear = true }),
+      callback = try_linting,
     })
 
-    vim.keymap.set("n", "<leader>l", function()
-      try_linting()
-    end, { desc = "Trigger linting for current file" })
+    vim.keymap.set("n", "<leader>l", try_linting, { desc = "Trigger linting for current file" })
   end,
 }

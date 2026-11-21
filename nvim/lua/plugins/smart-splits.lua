@@ -1,11 +1,21 @@
 return {
   {
     "mrjones2014/smart-splits.nvim",
+    -- Lazy-loaded on the keys below. Safe only because ~/.tmux.conf detects nvim
+    -- with a `ps` check, so tmux forwards <C-h/j/k/l> before the plugin loads.
+    -- If tmux.conf ever switches to smart-splits' @pane-is-vim variable, this
+    -- must go back to lazy = false.
+    dependencies = {
+      -- v3 core ships no multiplexer support; tmux lives in this backend plugin
+      { "smart-splits-nvim/backend-tmux", main = "smart-splits-backend-tmux" },
+    },
     opts = {
-      at_edge = "stop",
-      float_win_behavior = "previous",
-      multiplexer_integration = "tmux",
-      move_cursor_same_row = false,
+      mux = { backend = "smart-splits-backend-tmux" },
+      move = {
+        at_edge = "stop",
+        float = "previous",
+        same_row = false,
+      },
     },
     keys = {
       -- moving between splits (smart-splits' own float_win_behavior
@@ -24,9 +34,8 @@ return {
       { mode = { "n", "v", "x" }, "<c-l>", function()
         require("smart-splits").move_cursor_right()
       end, desc = "Move right" },
-      { mode = { "n", "v", "x" }, "<c-\\>", function()
-        require("smart-splits").move_cursor_previous()
-      end, desc = "Move previous" },
+      -- move_cursor_previous was removed in smart-splits v3
+      { mode = { "n", "v", "x" }, "<c-\\>", "<cmd>wincmd p<cr>", desc = "Move previous" },
       -- insert mode: only <C-l> (NOT <C-h> -- that's backspace while typing).
       -- exits insert, then moves right, so it works from the explorer
       -- filter box too.

@@ -24,6 +24,8 @@ require("lazy").setup {
     -- note
     -- { import = "plugins.note" },
   },
+  -- no plugin here needs luarocks; also silences the lua 5.1 health warning
+  rocks = { enabled = false },
   checker = {
     notify = false,
     enabled = true,
