@@ -21,3 +21,4 @@
 --ignore=wallpaper/*
 --ignore=stow.sh
 --ignore=starship.toml
+--ignore=node_modules
