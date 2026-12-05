@@ -1,3 +1,33 @@
+-- OpenCode v2 dropped `--port`; the TUI registers a background service that
+-- opencode.nvim discovers via ~/.local/state/opencode/service.json.
+local opencode_term_cmd = "opencode"
+
+-- snacks.terminal caches terminals by cmd/cwd/env/count only (win opts are
+-- ignored after creation), so re-apply the geometry on every toggle.
+---@param win_opts snacks.win.Config
+local function opencode_toggle(win_opts)
+  local term, created = require("snacks.terminal").get(opencode_term_cmd, { win = win_opts })
+  if created then
+    return term
+  end
+  local visible = term:win_valid()
+  local was_position = term.opts.position
+  -- a right split is sized from opts.width (win.lua open_win), so always
+  -- overwrite it — otherwise the float's 0.8 leaks into the sidebar size
+  term.opts.width = win_opts.width
+  for k, v in pairs(win_opts) do
+    term.opts[k] = v
+  end
+  if not visible then
+    return term:show()
+  end
+  if was_position == win_opts.position then
+    return term:hide() -- already open in this layout -> toggle off
+  end
+  term:hide()
+  return term:show() -- open in the other layout
+end
+
 return {
   "NickvanDyke/opencode.nvim",
   dependencies = {
@@ -10,7 +40,7 @@ return {
       mode = { "n", "x" },
       "aia",
       function()
-        require("opencode").ask("@this: ", { submit = true })
+        require("opencode").ask("@this: ")
       end,
       desc = "Ask opencode",
     },
@@ -18,7 +48,7 @@ return {
       mode = { "n", "x" },
       "aip",
       function()
-        require("opencode").ask("@grapple: ", { submit = true })
+        require("opencode").ask("@grapple: ")
       end,
       desc = "Ask opencode",
     },
@@ -26,7 +56,7 @@ return {
       mode = { "n", "x" },
       "aib",
       function()
-        require("opencode").ask("@", { submit = false })
+        require("opencode").ask("@")
       end,
       desc = "Ask opencode",
     },
@@ -42,52 +72,41 @@ return {
       mode = { "n", "x" },
       "air",
       function()
-        return require("opencode").operator "@this "
+        return require("opencode").operator("@this: ...")
       end,
       expr = true,
-      desc = "Add range to opencode",
+      desc = "Add range to opencode and ask",
     },
     {
       mode = { "n" },
       "ail",
       function()
-        return require("opencode").operator "@this " .. "_"
+        return require("opencode").operator("@this: ...") .. "_"
       end,
       expr = true,
-      desc = "Add line to opencode",
+      desc = "Add line to opencode and ask",
     },
     {
       mode = { "n", "t" },
       "ait",
       function()
-        require("snacks.terminal").toggle("opencode --port", {
-          -- win = {
-          --   position = "right",
-          --   enter = false,
-          -- },
-          { win = { position = "float", enter = false, width = 0.8, height = 0.8, border = "rounded" } },
-        })
+        opencode_toggle { position = "float", enter = true, width = 0.9, height = 0.9, border = "rounded" }
       end,
-      desc = "Toggle opencode",
+      desc = "Toggle opencode (float)",
     },
     {
       mode = { "n", "t" },
       "ais",
       function()
-        require("snacks.terminal").toggle("opencode --port", {
-          win = {
-            position = "right",
-            enter = false,
-          },
-        })
+        opencode_toggle { position = "right", enter = true, width = 0.4 }
       end,
-      desc = "Toggle opencode",
+      desc = "Toggle opencode (sidebar)",
     },
     {
       mode = { "n", "t" },
       "ai2",
       function()
-        require("snacks.terminal").toggle("OPENCODE_CONFIG_CONTENT='{\"mcp\":{}}' opencode --port", {
+        require("snacks.terminal").toggle("OPENCODE_CONFIG_CONTENT='{\"mcp\":{}}' opencode", {
           win = { position = "right", enter = false },
         })
       end,
@@ -102,7 +121,7 @@ return {
             "OPENCODE_CONFIG_CONTENT='{\"mcp\":{}}'",
             "OPENCODE_DISABLE_DEFAULT_PLUGINS=true",
             "OPENCODE_DISABLE_CLAUDE_CODE=true",
-            "opencode --port",
+            "opencode",
           }, " "),
           { win = { position = "right", enter = false } }
         )
@@ -135,8 +154,8 @@ return {
       win = {
         position = "float",
         enter = false,
-        width = 0.8,
-        height = 0.8,
+        width = 0.9,
+        height = 0.9,
         border = "rounded",
       },
     }
@@ -144,48 +163,23 @@ return {
     ---@type opencode.Opts
     vim.g.opencode_opts = {
       server = {
+        -- Only runs when no running server is discovered; starts the TUI.
         start = function()
-          require("snacks.terminal").open(opencode_cmd, snacks_terminal_opts)
+          require("snacks.terminal").open(opencode_term_cmd, snacks_terminal_opts)
         end,
       },
-    }
-    ---@type opencode.Opts
-    vim.g.opencode_opts = {
-      -- Your configuration, if any — see `lua/opencode/config.lua`, or "goto definition".
-      -- provider = {
-      enabled = "snack",
-      --   enabled = "tmux",
-      -- enabled = "terminal",
-      -- cmd = "opencode",
-      -- enabled = "snacks",
-      -- snacks = {
-      --   split = "right",
-      --   width = 55,
-      -- },
-      -- terminal = {
-      --   split = "right",
-      --   width = 55,
-      -- },
-      --   tmux = {
-      --     split = "right",
-      --     width = 54,
-      --   },
-      -- },
-      prompts = {
-        ask_append = { prompt = "", ask = true }, -- Handy to insert context mid-prompt. Simpler than exposing every context as a prompt by default.
-        ask_this = { prompt = "@this: ", ask = true, submit = true },
-        diagnostics = { prompt = "Explain @diagnostics", submit = true },
-        diff = { prompt = "Review the following git diff for correctness and readability: @diff", submit = true },
-        document = { prompt = "Add comments documenting @this", submit = true },
-        explain = { prompt = "Explain @this and its context", submit = true },
-        fix = { prompt = "Fix @diagnostics", submit = true },
-        implement = { prompt = "Implement @this", submit = true },
-        optimize = { prompt = "Optimize @this for performance and readability", submit = true },
-        review = { prompt = "Review @this for correctness and readability", submit = true },
-        test = { prompt = "Add tests for @this", submit = true },
-        grapple_review = {
-          -- This text is sent to opencode
-          prompt = table.concat({
+      select = {
+        prompts = {
+          diagnostics = "Explain @diagnostics",
+          diff = "Review the following git diff for correctness and readability: @diff",
+          document = "Add comments documenting @this",
+          explain = "Explain @this and its context",
+          fix = "Fix @diagnostics",
+          implement = "Implement @this",
+          optimize = "Optimize @this for performance and readability",
+          review = "Review @this for correctness and readability",
+          test = "Add tests for @this",
+          grapple_review = table.concat({
             "You are an AI assistant helping me work across my current working set.",
             "",
             "Here are the files I've tagged with grapple (`@grapple`).",

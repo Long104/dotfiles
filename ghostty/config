@@ -8,15 +8,25 @@ theme = Kanagawa Wave
 # background-blur = macos-glass-regular
 background-blur-radius = 30
 mouse-hide-while-typing = true
-macos-option-as-alt = true
 macos-titlebar-style = "tabs"
-# background-opacity = 0.90
-background-opacity = 1.00
+# background-opacity = 0.85
 # background = #000000
-# background-opacity = 0.95
+background-opacity = 0.95
 # background-blur-radius = 20 
 clipboard-read = allow
 clipboard-write = allow
+quick-terminal-autohide = false
+
+
+# copy-on-select = clipboard
+
+# window-width = 100
+# window-height = 40
+
+keybind = cmd+zero=unbind
+keybind = cmd+plus=unbind
+keybind = cmd+equal=unbind
+keybind = cmd+minus=unbind
 
 # this is for window show close and all
 # window-decoration = true 
@@ -80,14 +90,13 @@ window-decoration = false
 font-family = "JetBrainsMono Nerd Font Mono"
 # font-family = FiraCode Nerd Font
 # font-family-bold = FiraCode Nerd Font
-font-size = 15
+font-size = 16
 # bold-is-bright= true 
 bold-is-bright= false
 font-style = Regular
 # font-style = Bold
 font-thicken = true
 font-feature = -liga 
-
 
 
 # keybind = global:cmd+s=toggle_quick_terminal
@@ -126,11 +135,14 @@ keybind = ctrl+\=text:\x01\\
 # keybind = ctrl+h=text:\x01\x1b[D
 
 # quick terminal
-# quick-terminal-position = top
-# quick-terminal-position = center
 quick-terminal-position = right
+# quick-terminal-position = center
 quick-terminal-animation-duration = 0.00
 quick-terminal-space-behavior = move
 quick-terminal-size = 645px, 100%
+# quick-terminal-size = 320px, 50%
 
 
+# copy whole scrollback to clipboard
+keybind = cmd+shift+s=select_all
+keybind = chain=copy_to_clipboard

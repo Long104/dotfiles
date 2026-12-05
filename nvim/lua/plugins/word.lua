@@ -13,7 +13,7 @@ return {
       desc = "Synonyms for word under cursor",
     },
     {
-      "<leader>wd",
+      "<leader>wl",
       function()
         vim.cmd("WordDefinition " .. vim.fn.expand("<cword>"))
       end,
@@ -21,7 +21,7 @@ return {
       desc = "Definition of word under cursor",
     },
     {
-      "<leader>wl",
+      "<leader>wd",
       function()
         vim.cmd("WordDict " .. vim.fn.expand("<cword>"))
       end,

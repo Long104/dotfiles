@@ -7,13 +7,15 @@
 # If the key is missing in your config, "default-config.toml" will serve as a fallback
 # You can use it to add commands that run after login to macOS user session.
 # 'start-at-login' needs to be 'true' for 'after-login-command' to work
-# Available commands: https://nikitabobko.github.io/AeroSpace/commands after-login-command = []
+# Available commands: https://nikitabobko.github.io/AeroSpace/commands
+after-login-command = []
 
 # You can use it to add commands that run after AeroSpace startup.
 # 'after-startup-command' is run after 'after-login-command' Available commands : https://nikitabobko.github.io/AeroSpace/commands
 after-startup-command = []
 
-# Start AeroSpace at login start-at-login = true
+# Start AeroSpace at login
+start-at-login = true
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true
@@ -80,31 +82,37 @@ exec-on-workspace-change = [
 
 
 on-window-detected = [
-    # Float ALL windows by default (cua-driver cursor alignment + free placement).
-    # check-further-callbacks = true → workspace assignments below still run.
-    { check-further-callbacks = true, run = 'layout floating' },
 
     # Workspace assignments (converted from legacy [[on-window-detected]] syntax)
-    { if = { app-id = 'com.github.wez.wezterm' }, run = 'move-node-to-workspace 1' },
-    { if = { app-id = 'com.mitchellh.ghostty' }, run = 'move-node-to-workspace 1' },
+    { if = { app-id = 'com.github.wez.wezterm' }, run = 'move-node-to-workspace T' },
+    { if = { app-id = 'com.mitchellh.ghostty' }, run = 'move-node-to-workspace T' },
+    { if = { app-id = 'com.stablyai.orca' }, run = 'move-node-to-workspace 1' },  
+    { if = { app-id = 'com.citrolabs.ego.lite' }, run = 'move-node-to-workspace E' },
     { if = { app-id = 'dev.vencord.vesktop' }, run = 'move-node-to-workspace 3' },
     { if = { app-id = 'net.whatsapp.WhatsApp' }, run = 'move-node-to-workspace 3' },
     { if = { app-id = 'jp.naver.line.mac' }, run = 'move-node-to-workspace 3' },
-    { if = { app-id = 'com.hnc.Discord' }, run = 'move-node-to-workspace 3' },
+    { if = { app-id = 'com.hnc.Discord' }, run = 'move-node-to-workspace 5' },
+    { if = { app-id = 'com.ampcode.amp.macos' }, run = 'move-node-to-workspace AM' },
+    { if = { app-id = 'com.google.antigravity' }, run = 'move-node-to-workspace A' },
     { if = { app-id = 'com.spotify.client' }, run = 'move-node-to-workspace 7' },
-    { if = { app-id = 'com.openai.chat' }, run = 'move-node-to-workspace 5' },
+    { if = { app-id = 'com.electron.kumospace' }, run = 'move-node-to-workspace 7' },
+    # { if = { app-id = 'com.openai.chat' }, run = 'move-node-to-workspace 5' },
+    { if = { app-id = 'com.openai.codex' }, run = 'move-node-to-workspace 5' },
     { if = { app-id = 'com.postmanlabs.mac' }, run = 'move-node-to-workspace 6' },
-    { if = { app-id = 'com.citrolabs.ego.lite' }, run = 'move-node-to-workspace 3' },
+    { if = { app-id = 'com.tinyspeck.slackmacgap' }, run = 'move-node-to-workspace 6' },
     { if = { app-id = 'com.cmuxterm.app' }, run = 'move-node-to-workspace 1' },
     { if = { app-id = 'com.bitwarden.desktop' }, run = 'move-node-to-workspace 4' },
+    { if = { app-id = 'com.apple.Safari' }, run = 'move-node-to-workspace 4' },
     { if = { app-id = 'com.google.GeminiMacOS' }, run = 'move-node-to-workspace 5' },
-    { if = { app-id = 'com.eigent.app' }, run = 'move-node-to-workspace 3' },
     { if = { app-id = 'com.nousresearch.hermes' }, run = 'move-node-to-workspace 3' },
     { if = { app-id = 'com.usebruno.app' }, run = 'move-node-to-workspace 6' },
-    { if = { app-id = 'md.obsidian' }, run = 'move-node-to-workspace 8' },
+    { if = { app-id = 'md.obsidian' }, run = 'move-node-to-workspace 9' },
     { if = { app-id = 'com.google.chrome.for.testing' }, run = 'move-node-to-workspace 7' },
-    { if = { app-id = 'com.google.Chrome' }, run = 'move-node-to-workspace 7' },
+    { if = { app-id = 'com.google.Chrome' }, run = 'move-node-to-workspace 2' },
+    { if = { app-id = 'company.thebrowser.dia' }, run = 'move-node-to-workspace 2' },
+
 ]
+
 
 [gaps]
 inner.horizontal = 6
@@ -170,6 +178,8 @@ alt-l = 'focus right'
 # alt-6 = 'workspace 6'
 # alt-7 = 'workspace 7'
 # alt-8 = 'workspace 8'
+cmd-enter = 'workspace T'
+cmd-period = 'workspace E'
 cmd-1 = 'workspace 1'
 cmd-2 = 'workspace 2'
 cmd-3 = 'workspace 3'
@@ -178,7 +188,7 @@ cmd-5 = 'workspace 5'
 cmd-6 = 'workspace 6'
 cmd-7 = 'workspace 7'
 cmd-8 = 'workspace 8'
-# cmd-9 = 'workspace 9'
+cmd-9 = 'workspace 9'
 # alt-a = 'workspace A'
 # alt-w = 'workspace W'
 # alt-b = 'workspace B'
@@ -188,6 +198,12 @@ cmd-8 = 'workspace 8'
 # alt-s = 'workspace S'
 # alt-9 = 'workspace 9'
 
+alt-shift-enter = 'move-node-to-workspace T'
+cmd-0 = 'workspace A'
+alt-shift-0 = 'move-node-to-workspace A'
+cmd-quote = 'workspace AM'
+alt-shift-quote = 'move-node-to-workspace AM'
+alt-shift-period = 'move-node-to-workspace E'
 alt-shift-1 = 'move-node-to-workspace 1'
 alt-shift-2 = 'move-node-to-workspace 2'
 alt-shift-3 = 'move-node-to-workspace 3'
@@ -196,7 +212,7 @@ alt-shift-5 = 'move-node-to-workspace 5'
 alt-shift-6 = 'move-node-to-workspace 6'
 alt-shift-7 = 'move-node-to-workspace 7'
 alt-shift-8 = 'move-node-to-workspace 8'
-# alt-shift-9 = 'move-node-to-workspace 9'
+alt-shift-9 = 'move-node-to-workspace 9'
 # alt-shift-a = 'move-node-to-workspace A'
 # alt-shift-w = 'move-node-to-workspace W'
 # alt-shift-b = 'move-node-to-workspace B'

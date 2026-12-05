@@ -2,6 +2,8 @@
 local opt = vim.opt
 vim.g.python3_host_prog = vim.fn.expand "~/.venvs/nvim/bin/python"
 vim.env.PATH = vim.fn.stdpath "data" .. "/mason/bin:" .. vim.env.PATH
+
+
 opt.diffopt = "internal,filler,closeoff,linematch:60,algorithm:histogram,context:5"
 opt.conceallevel = 2
 opt.concealcursor = ""
@@ -88,7 +90,7 @@ opt.termguicolors = true
 opt.wrap = false
 
 --primega
-opt.guicursor = ""
+opt.guicursor = "n-v-c:block,i-ci-ve:ver25,r-cr:hor20,o:hor50"
 opt.swapfile = false
 opt.backup = false
 opt.undodir = os.getenv "HOME" .. "/.vim/undodir"

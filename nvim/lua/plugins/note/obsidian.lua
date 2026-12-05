@@ -10,6 +10,10 @@ return {
     -- disable_frontmatter = true,
     workspaces = {
       {
+        name = "human",
+        path = "~/satori/human",
+      },
+      {
         name = "work_space",
         path = "~/satori/note/shoshin",
       },

@@ -1,6 +1,4 @@
 
-# Kiro CLI pre block. Keep at the top of this file.
-[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.pre.zsh"
 
 # Enable Powerlevel10k instant prompt. Should stay close to the top of ~/.zshrc.
 # Initialization code that may require console input (password prompts, [y/n]
@@ -54,6 +52,19 @@ source "${ZINIT_HOME}/zinit.zsh"
 
 autoload -Uz _zinit
 (( ${+_comps} )) && _comps[zinit]=_zinit
+
+
+bindkey -v
+export KEYTIMEOUT=1
+bindkey -M viins '^?' backward-delete-char
+bindkey -M viins '^H' backward-delete-char
+
+vi-yank-pbcopy() {
+  zle vi-yank
+  echo "$CUTBUFFER" | pbcopy
+}
+zle -N vi-yank-pbcopy
+bindkey -M vicmd 'y' vi-yank-pbcopy
 
 
 # Load starship with zinit
@@ -133,6 +144,7 @@ alias sleep-now='sudo pmset -a disablesleep 0 && echo "😴 Sleep restored"'
 alias p="pnpm"
 alias t="tldr"
 alias oc="opencode 2> >(grep -v 'unknown format' >&2)"
+alias cl="claude --dangerously-skip-permissions"
 alias own="sudo chown -R pantornchuavallee:staff ."
 alias ff="clear;wezterm imgcat ~/dotfiles/fastfetch/logos/zen.png --width 26 --height 10 --position 0,9 | fastfetch --raw - --logo-width 20 --logo-height 8"
 alias ls='ls --color'
@@ -280,10 +292,10 @@ headroom-start() {
         return 0
     fi
     echo "Starting Headroom proxy with full extras..."
-    /Users/pantorn/.local/share/uv/tools/headroom-ai/bin/python -c "
+    $HOME/.local/share/uv/tools/headroom-ai/bin/python -c "
 import subprocess
 subprocess.Popen(
-    ['headroom', 'proxy', '--port', '8787', '--openai-api-url', 'http://127.0.0.1:20128/v1', '--code-aware', '--lossless', '--memory', '--memory-storage=project', '--learn'],
+    ['headroom', 'proxy', '--port', '8787', '--openai-api-url', 'http://127.0.0.1:20128/v1', '--code-aware', '--lossless', '--memory', '--memory-storage=project', '--learn', '--no-telemetry'],
     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True
 )
 "
@@ -297,6 +309,82 @@ subprocess.Popen(
 alias headroom-stop="kill \$(lsof -t -i:8787 2>/dev/null) 2>/dev/null && echo 'Headroom stopped' || echo 'Headroom not running'"
 alias headroom-restart="headroom-stop && sleep 2 && headroom-start"
 
-# Kiro CLI post block. Keep at the bottom of this file.
-[[ -f "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh" ]] && builtin source "${HOME}/Library/Application Support/kiro-cli/shell/zshrc.post.zsh"
 export PATH="$HOME/.local/bin:$PATH"
+export PATH="/opt/homebrew/opt/openjdk/bin:$PATH"
+
+# >>> otty shell integration <<<
+# Added by Otty — toggle in Settings > Shell > Shell Integration.
+# Inert unless launched by Otty (it sets $OTTY_SHELL_INTEGRATION).
+if [ -n "$OTTY_SHELL_INTEGRATION" ] && [ -r "$OTTY_SHELL_INTEGRATION/otty-integration.zsh" ]; then
+  . "$OTTY_SHELL_INTEGRATION/otty-integration.zsh"
+fi
+# <<< otty shell integration <<<
+
+# Force kitty graphics inside tmux so OpenTUI renders real images (Ghostty supports kitty;
+# auto-detection downgrades to unicode blocks under multiplexers). Outside tmux stays auto.
+[[ -n "$TMUX" ]] && export OPENTUI_IMAGE_PROTOCOL=kitty
+
+# GitHub multi-account helpers (gh has personal + company accounts logged in)
+_gh_accounts() { gh auth status --hostname github.com 2>/dev/null | sed -nE 's/.*account ([^ )]+).*/\1/p' | sort -u }
+
+# ghs: switch active GitHub account via fzf
+ghs() {
+  local u
+  u=$(_gh_accounts | fzf --prompt="gh switch ❯ " --height=~40% --layout=reverse) || return 1
+  gh auth switch --hostname github.com --user "$u"
+}
+
+# gwho: show active push account + commit identity for current location
+gwho() {
+  echo "push account : $(gh api user --jq .login 2>/dev/null || echo 'not logged in')"
+  if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    echo "commit as    : $(git config user.name) <$(git config user.email)>"
+    echo "repo         : $(git rev-parse --show-toplevel)"
+  else
+    echo "commit as    : $(git config --global user.name) <$(git config --global user.email)> (global — not inside a repo)"
+  fi
+}
+
+# gclone: fzf-pick a repo across ALL logged-in accounts, clone it, cd in.
+# Switches gh auth to the repo owner first so git push uses the right token.
+gclone() {
+  local pick repo owner name
+  pick=$(for u in $(_gh_accounts); do
+      gh repo list "$u" --limit 200 --no-archived 2>/dev/null | awk -v u="$u" -F'\t' '{printf "%s\t%s\n", $1, u}'
+    done | fzf --prompt="clone ❯ " --height=~60% --layout=reverse \
+           --header="enter: clone (switches gh auth to owner)" \
+           --preview 'gh repo view {1} 2>/dev/null | head -30') || return 1
+  repo=${pick%%$'\t'*}
+  owner=${repo%%/*}
+  name=${repo##*/}
+  [[ -d "$name" ]] && { echo "$name already exists here"; return 1 }
+  if _gh_accounts | grep -qx "$owner"; then
+    gh auth switch --hostname github.com --user "$owner" >/dev/null
+    echo "gh auth → $owner"
+  fi
+  gh repo clone "$repo" && cd "$name"
+}
+
+# --- fix(2026-10-30): Orca injects z.ai/GLM router env into its terminals, which silently
+# reroutes `claude` to glm-4.7-flash. If the z.ai base URL is present, strip the router vars
+# so Claude Code uses the real Claude login. Delete this block to restore the router.
+if [[ "$ANTHROPIC_BASE_URL" == *z.ai* ]]; then
+  unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN ANTHROPIC_BASE_URL ANTHROPIC_MODEL CLAUDE_MODEL \
+        ANTHROPIC_DEFAULT_SONNET_MODEL ANTHROPIC_DEFAULT_HAIKU_MODEL ANTHROPIC_DEFAULT_OPUS_MODEL \
+        ANTHROPIC_SMALL_FAST_MODEL
+fi
+alias realclaude='env -u ANTHROPIC_API_KEY -u ANTHROPIC_AUTH_TOKEN -u ANTHROPIC_BASE_URL -u ANTHROPIC_MODEL -u CLAUDE_MODEL -u ANTHROPIC_DEFAULT_SONNET_MODEL -u ANTHROPIC_DEFAULT_HAIKU_MODEL -u ANTHROPIC_DEFAULT_OPUS_MODEL -u ANTHROPIC_SMALL_FAST_MODEL claude --model sonnet'
+
+# Auto Long-TE for company repos (added by Long bot 3 Dec 2026; undo: delete this block, backup ~/.zshrc.bak-longbot)
+# Sets GH_TOKEN for this shell only, so `gh` uses Long-TE inside these folders and your personal account elsewhere. No global gh switching.
+_te_gh_auto() {
+  case "$PWD" in
+    $HOME/repos/Long-TE*|$HOME/repos/transition-elite*|$HOME/Repos/Long-TE*|$HOME/Repos/transition-elite*|$HOME/satori/company*)
+      export GH_TOKEN=$(gh auth token --hostname github.com --user Long-TE 2>/dev/null) ;;
+    *) [[ -n "$_TE_GH_SET" ]] && unset GH_TOKEN ;;
+  esac
+  [[ "$PWD" == *Long-TE* || "$PWD" == *transition-elite* || "$PWD" == *satori/company* ]] && _TE_GH_SET=1 || _TE_GH_SET=
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook chpwd _te_gh_auto
+_te_gh_auto

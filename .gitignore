@@ -6,3 +6,7 @@ env*
 *.bak
 *.bak-*
 *.old
+
+# macOS & caches
+.DS_Store
+raycast/node-compile-cache/

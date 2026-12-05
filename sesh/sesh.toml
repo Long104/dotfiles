@@ -25,37 +25,22 @@
 # startup_command = "docker compose up -d"
 
 [[session]]
-name = "Home 🏡"
-path = "usr"
+name = "workspace"
+path = "satori"
 # startup_command = "z"
 # startup_command = "nvim"
 
-# [[session]]
-# name = "code 💻"
-# path = "~/PlayCodeChess/"
-# startup_command = "ls"
-
-
 [[session]]
-name = "zen 🏯"
-path = "~/satori"
-
-[[session]]
-name = "nix-darwin 🌇"
-path = "~/dotzen/nix-darwin"
-
+name = "human"
+path = "~/satori/human"
 
 # [[session]]
 # name = "Note ⛩️"
 # path = "~/satori/note/shoshin"
 
 [[session]]
-name = "second brain 🧠"
+name = "note"
 path = "~/satori/note"
-
-[[session]]
-name = "TODO Global"
-path = "~/satori/note/todo"
 
 # startup_command = "nvim +ObsidianToday"
 # startup_command = "nvim"
