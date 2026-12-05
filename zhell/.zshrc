@@ -114,6 +114,7 @@ zinit wait lucid for \
     light-mode atinit"
         typeset -gA FAST_HIGHLIGHT;
         FAST_HIGHLIGHT[git-cmsg-len]=100;
+        ZINIT[COMPINIT_OPTS]="-u";
         zpcompinit;
         zpcdreplay;
     " \
